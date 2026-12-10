@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10232b">
+  <meta name="description" content="Estimate a target cost per lead from gross profit, lead quality and close rate. Compare two B2B campaigns in your browser.">
+  <link rel="canonical" href="https://arnaudjoakim.com/lead-cost-calculator/">
+  <title>B2B lead cost calculator · Arnaud Joakim</title>
+  <style>
+    :root { color-scheme: light; --ink: #12272e; --muted: #495d60; --paper: #f6f4ec; --rule: #cdd1c5; --mint: #b6e4d0; --orange: #ffae77; --mono: Consolas, "Courier New", monospace; --serif: "Instrument Serif", Georgia, serif; --sans: Inter, "Segoe UI", Arial, sans-serif; }
+    * { box-sizing: border-box }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans); }
+    a { color: inherit; text-underline-offset: 4px }
+    button, select, input { font: inherit }
+    :focus-visible { outline: 3px solid #1688a5; outline-offset: 3px }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--rule); padding-block: 17px; }
+    header, main, footer { width: min(1120px, calc(100% - 48px)); margin: auto }
+    header a { display: inline-flex; gap: 9px; align-items: center; font-size: 14px; font-weight: 650; text-decoration: none }
+    header a:hover { text-decoration: underline }
+    .monogram { padding: 0 8px 3px 6px; background: var(--orange); border-radius: 3px; font: italic bold 24px var(--serif); letter-spacing: -2px; }
+    .intro { margin: clamp(28px, 5vw, 60px) 0 30px; }
+    h1, h2, h3, p { margin: 0 }
+    h1 { max-width: 15em; font-size: clamp(38px, 5.3vw, 70px); font-weight: 520; line-height: 1.04; letter-spacing: -.065em }
+    h1 em { font-family: var(--serif); font-weight: 400 }
+    .intro p { color: var(--muted); margin-top: 12px; max-width: 640px }
+    .grid { display: grid; grid-template-columns: 1.04fr .96fr; gap: 20px; align-items: start; }
+    .inputs { background: #fffef8; border: 1px solid var(--rule); padding: clamp(16px, 2.7vw, 30px); border-radius: 7px }
+    h2 { font-size: 23px; letter-spacing: -.045em; font-weight: 620; line-height: 1.2 }
+    .field { display: grid; gap: 5px }
+    .field label { font-size: 13px; font-weight: 650 }
+    input, select { min-width: 0; width: 100%; background: white; color: var(--ink); border: 1px solid #8e9c97; border-radius: 4px; padding: 8px 10px; min-height: 42px }
+    input:invalid { border-color: #b3361c }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px }
+    fieldset { min-width: 0; margin: 22px 0 0; padding: 0; border: 0; border-top: 1px solid var(--rule); }
+    legend { padding: 0 10px 0 0; font-weight: 650; font-size: 17px; letter-spacing: -.03em }
+    .campaign { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 8px }
+    .campaign .field { grid-template-rows: 1fr auto }
+    .small { font-size: 13px; line-height: 1.45; color: var(--muted) }
+    .inputs > .small { margin-top: 15px }
+    .result { background: #10232b; color: #f3f4e9; padding: clamp(22px, 3vw, 36px); border-radius: 7px; }
+    .result h2 { color: var(--mint) }
+    .primary { margin-top: 18px; font: 600 clamp(46px,6vw,77px)/1 var(--sans); letter-spacing: -.065em; overflow-wrap: anywhere; }
+    .primary span { font-size: 19px; vertical-align: baseline; letter-spacing: 0; font-weight: 400; color: #d6e1dd }
+    .verdict { margin-top: 12px; color: #ecf5ed }
+    .row { padding: 13px 0; border-top: 1px solid #3b5056 }
+    .row:first-of-type { margin-top: 20px }
+    .row header { width: 100%; padding: 0; border: 0; gap: 12px; font-size: 15px; }
+    .row header strong { font-variant-numeric: tabular-nums; color: var(--mint); text-align: end }
+    .row p { color: #becdcb; font-size: 13px; margin-top: 5px; }
+    .track { height: 5px; border-radius: 4px; margin-top: 9px; background: #34474d; overflow: hidden }
+    .track i { display: block; background: var(--mint); height: 100%; }
+    .row + .row .track i { background: var(--orange) }
+    .error { color: #ffcc9c; padding-top: 12px }
+    [hidden] { display: none !important }
+    details { border-bottom: 1px solid var(--rule); margin-top: 26px; padding: 0 0 18px }
+    summary { cursor: pointer; font-size: 16px; font-weight: 650; }
+    details p { max-width: 80ch; margin-top: 9px; color: var(--muted); font-size: 14px }
+    footer { padding: 18px 0 32px; color: var(--muted); font-size: 13px }
+    @media (max-width: 740px) { .grid { grid-template-columns: 1fr } header, main, footer { width: min(100% - 28px, 600px) } .intro { margin-bottom: 20px } }
+    @media (max-width: 360px) { .two { grid-template-columns: 1fr } .campaign { gap: 6px } .field label { font-size: 12px } }
+  </style>
+</head>
+<body>
+  <header><a href="/"><span class="monogram" aria-hidden="true">aj.</span>Arnaud Joakim</a><a href="/#work">← Portfolio</a></header>
+  <main>
+    <section class="intro">
+      <h1>What’s a <em>lead</em> worth?</h1>
+      <p>Compare two B2B campaigns. See how much you can spend on each lead and which campaign buys more gross profit per ad dollar.</p>
+    </section>
+    <div class="grid">
+      <form id="assumptions" class="inputs">
+        <h2>Model your funnel</h2>
+        <div class="two">
+          <div class="field"><label for="profit">Gross profit per sale ($)</label><input type="number" id="profit" value="5000" min="0.01" max="1000000000" step="any" required></div>
+          <div class="field"><label for="budget">Share available for ads (%)</label><input type="number" id="budget" value="30" min="0" max="100" step="any" required></div>
+        </div>
+        <fieldset><legend>Campaign A</legend>
+          <div class="campaign">
+            <div class="field"><label for="cplA">Cost per lead ($)</label><input type="number" id="cplA" value="60" min="0.01" max="1000000000" step="any" required></div>
+            <div class="field"><label for="qualA">Leads qualified (%)</label><input type="number" id="qualA" value="20" min="0" max="100" step="any" required></div>
+            <div class="field"><label for="winA">Qualified leads won (%)</label><input type="number" id="winA" value="15" min="0" max="100" step="any" required></div>
+          </div>
+        </fieldset>
+        <fieldset><legend>Campaign B</legend>
+          <div class="campaign">
+            <div class="field"><label for="cplB">Cost per lead ($)</label><input type="number" id="cplB" value="100" min="0.01" max="1000000000" step="any" required></div>
+            <div class="field"><label for="qualB">Leads qualified (%)</label><input type="number" id="qualB" value="40" min="0" max="100" step="any" required></div>
+            <div class="field"><label for="winB">Qualified leads won (%)</label><input type="number" id="winB" value="20" min="0" max="100" step="any" required></div>
+          </div>
+        </fieldset>
+        <p class="small">The starting values are examples. Use the same currency and sales window for both campaigns.</p>
+      </form>
+      <section class="result" aria-labelledby="result-heading" aria-live="polite" aria-atomic="true">
+        <h2 id="result-heading">Target cost per lead</h2>
+        <noscript><p>Enable JavaScript to calculate your results.</p></noscript>
+        <p id="error" class="error" hidden></p>
+        <div id="results" hidden>
+          <p class="primary"><output id="headline"></output> <span id="winner"></span></p>
+          <p class="verdict" id="verdict"></p>
+          <section class="row"><header>Campaign A <strong id="targetA"></strong></header><div class="track" aria-hidden="true"><i id="barA"></i></div><p id="detailA"></p></section>
+          <section class="row"><header>Campaign B <strong id="targetB"></strong></header><div class="track" aria-hidden="true"><i id="barB"></i></div><p id="detailB"></p></section>
+        </div>
+      </section>
+    </div>
+    <details><summary>How the calculator works</summary>
+      <p>Expected gross profit per lead = gross profit per sale × share of leads that qualify × share of qualified leads that become customers. Each rate is expressed as a fraction.</p>
+      <p>Target cost per lead = expected gross profit per lead × the share available for ads. The bars compare these targets. Each campaign’s return is its expected gross profit per lead divided by its actual cost per lead. The headline shows the target for the campaign with the higher return.</p>
+      <p>Gross profit is revenue less the cost of delivering the sale, before ad spend. Use the ad allocation to leave room for sales, overhead and profit. Targets depend on the rates you enter.</p>
+    </details>
+  </main>
+  <footer>Built by Arnaud Joakim · All calculations run in your browser.</footer>
+  <script>
+    const byId = id => document.getElementById(id);
+    const dollars = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    const money = value => value > 0 && value < 0.01 ? '<$0.01' : dollars.format(value);
+    const ratio = new Intl.NumberFormat('en-CA', { maximumFractionDigits: 2 });
+    const read = id => byId(id).valueAsNumber;
+    function calculate(suffix, profit, fraction) {
+      const gross = profit * (read('qual' + suffix) / 100) * (read('win' + suffix) / 100);
+      const cost = read('cpl' + suffix);
+      return { suffix, gross, cost, target: gross * fraction, multiple: gross / cost };
+    }
+    function render() {
+      const invalid = byId('assumptions').querySelector('input:invalid');
+      byId('results').hidden = Boolean(invalid);
+      byId('error').hidden = !invalid;
+      if (invalid) {
+        const stage = invalid.closest('fieldset')?.querySelector('legend').textContent;
+        byId('error').textContent = (stage ? stage + ' · ' : '') + invalid.labels[0].textContent + ' — enter a number from ' + invalid.min + ' to ' + invalid.max + '.';
+        return;
+      }
+      const campaigns = ['A', 'B'].map(suffix => calculate(suffix, read('profit'), read('budget') / 100));
+      const [a, b] = campaigns;
+      const best = a.multiple >= b.multiple ? a : b;
+      const tied = Math.abs(a.multiple - b.multiple) <= Number.EPSILON * Math.max(a.multiple, b.multiple) * 8;
+      byId('headline').textContent = tied ? 'Tie' : money(best.target);
+      byId('winner').textContent = tied ? '' : 'for campaign ' + best.suffix;
+      byId('verdict').textContent = tied
+        ? 'Both campaigns generate the same expected gross profit per ad dollar.'
+        : 'Campaign ' + best.suffix + ' generates more expected gross profit per ad dollar. Its current lead cost is ' + money(best.cost) + '.';
+      const maxTarget = Math.max(a.target, b.target);
+      for (const c of campaigns) {
+        const diff = Math.round((c.target - c.cost) * 100) / 100;
+        const gap = diff === 0 ? 'At target' : money(Math.abs(diff)) + (diff > 0 ? ' below target' : ' above target');
+        byId('target' + c.suffix).textContent = money(c.target) + ' target';
+        byId('bar' + c.suffix).style.width = (maxTarget ? 100 * c.target / maxTarget : 0) + '%';
+        const multiple = c.multiple > 0 && c.multiple < .01 ? '<0.01' : ratio.format(c.multiple);
+        byId('detail' + c.suffix).textContent = gap + ' · ' + multiple + '× gross profit per ad dollar';
+      }
+    }
+    byId('assumptions').addEventListener('input', render);
+    byId('assumptions').addEventListener('submit', event => event.preventDefault());
+    render();
+  </script>
+</body>
+</html>
