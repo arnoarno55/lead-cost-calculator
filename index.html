@@ -3,10 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10232b">
+  <meta name="theme-color" content="#FFFAF2">
+<link rel="icon" type="image/svg+xml" href="../brand/icons/favicon.svg">
+<link rel="icon" sizes="32x32" href="../brand/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png">
+<link rel="icon" sizes="192x192" href="../brand/icons/app-192.png">
+<link rel="icon" sizes="512x512" href="../brand/icons/app-512.png">
+<meta property="og:image" content="https://arnaudjoakim.com/brand/images/lead-cost-calculator.png">
+<meta property="og:image:alt" content="Sample B2B campaign comparison showing a target cost of $120 per lead">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../brand/brand.css">
+<link rel="stylesheet" href="../brand/site.css">
   <meta name="description" content="Estimate a target cost per lead from gross profit, lead quality and close rate. Compare two B2B campaigns in your browser.">
   <link rel="canonical" href="https://arnaudjoakim.com/lead-cost-calculator/">
-  <title>B2B lead cost calculator · Arnaud Joakim</title>
+  <title>B2B lead cost calculator | Arnaud Joakim</title>
   <style>
     :root { color-scheme: light; --ink: #12272e; --muted: #495d60; --paper: #f6f4ec; --rule: #cdd1c5; --mint: #b6e4d0; --orange: #ffae77; --mono: Consolas, "Courier New", monospace; --serif: "Instrument Serif", Georgia, serif; --sans: Inter, "Segoe UI", Arial, sans-serif; }
     * { box-sizing: border-box }
@@ -60,12 +72,28 @@
     @media (max-width: 740px) { .grid { grid-template-columns: 1fr } header, main, footer { width: min(100% - 28px, 600px) } .intro { margin-bottom: 20px } }
     @media (max-width: 360px) { .two { grid-template-columns: 1fr } .campaign { gap: 6px } .field label { font-size: 12px } }
   </style>
+<meta property="og:title" content="B2B lead cost calculator | Arnaud Joakim">
+<meta property="og:description" content="Compare two campaigns and estimate what you can spend on a lead.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://arnaudjoakim.com/lead-cost-calculator/">
+<link rel="stylesheet" href="calculator.css">
+<style id="aj-stats-style">
+#aj-stats{box-sizing:border-box;color:#0B1833;background:#FFFAF2;font:450 15px/1.45 var(--aj-text,sans-serif);padding:6px 20px;text-align:center}
+#aj-stats [hidden]{display:none!important}
+#aj-stats button{display:inline-flex;align-items:center;justify-content:center;font:700 14px/1.25 var(--aj-text,sans-serif);min-height:44px;padding:8px 16px;color:#1645B5;background:#FFFAF2;border:1px solid #1645B5;border-radius:24px;cursor:pointer}
+#aj-stats button:is(:hover,:focus-visible){background:#C5E6FF;color:#0B1833}
+#aj-stats button:focus-visible{outline:3px solid #1645B5;outline-offset:3px}
+#aj-stats #aj-options{background:transparent;border:0;text-decoration:underline;text-underline-offset:3px}
+#aj-prompt{position:fixed;bottom:12px;right:12px;z-index:1000;text-align:left;padding:16px 18px;width:min(390px,100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;color:#0B1833;background:#FFFAF2;border:1px solid #657592;border-radius:20px;box-shadow:0 6px 24px #0b183326}
+#aj-prompt p{color:inherit;font:inherit;margin:0 0 12px}
+#aj-prompt div{display:flex;gap:12px}#aj-prompt button{flex:1}
+@media print{#aj-stats{display:none}}
+</style>
 </head>
-<body>
-  <header><a href="/"><span class="monogram" aria-hidden="true">aj.</span>Arnaud Joakim</a><a href="/#work">← Portfolio</a></header>
+<body class="aj-app"><header class="mast"><a class="aj-sign" href="../" aria-label="Arnaud Joakim home"><img width="42" height="42" src="../brand/pilot-light.svg" alt="">Arnaud Joakim</a><a href="../#tools">All tools</a></header>
   <main>
     <section class="intro">
-      <h1>What’s a <em>lead</em> worth?</h1>
+      <div class="kicker">B2B lead cost calculator</div><h1>What’s a <em>lead</em> worth?</h1>
       <p>Compare two B2B campaigns. See how much you can spend on each lead and which campaign buys more gross profit per ad dollar.</p>
     </section>
     <div class="grid">
@@ -91,10 +119,10 @@
         </fieldset>
         <p class="small">The starting values are examples. Use the same currency and sales window for both campaigns.</p>
       </form>
-      <section class="result" aria-labelledby="result-heading" aria-live="polite" aria-atomic="true">
+      <section class="result aj-result" aria-labelledby="result-heading" aria-live="polite" aria-atomic="true">
         <h2 id="result-heading">Target cost per lead</h2>
         <noscript><p>Enable JavaScript to calculate your results.</p></noscript>
-        <p id="error" class="error" hidden></p>
+        <p id="error" class="error" role="alert" hidden></p>
         <div id="results" hidden>
           <p class="primary"><output id="headline"></output> <span id="winner"></span></p>
           <p class="verdict" id="verdict"></p>
@@ -123,6 +151,16 @@
     }
     function render() {
       const invalid = byId('assumptions').querySelector('input:invalid');
+      for (const field of byId('assumptions').elements) {
+        if (field.tagName !== 'INPUT') continue;
+        if (field === invalid) {
+          field.setAttribute('aria-invalid', 'true');
+          field.setAttribute('aria-describedby', 'error');
+        } else {
+          field.removeAttribute('aria-invalid');
+          field.removeAttribute('aria-describedby');
+        }
+      }
       byId('results').hidden = Boolean(invalid);
       byId('error').hidden = !invalid;
       if (invalid) {
@@ -153,5 +191,78 @@
     byId('assumptions').addEventListener('submit', event => event.preventDefault());
     render();
   </script>
+<!-- Site analytics. No Google requests until the visitor opts in. -->
+<div id="aj-stats" hidden>
+  <button type="button" id="aj-options" aria-controls="aj-prompt" aria-expanded="false"></button>
+  <section id="aj-prompt" role="region" aria-labelledby="aj-message" hidden>
+    <p id="aj-message"></p>
+    <div><button type="button" id="aj-no"></button><button type="button" id="aj-yes"></button></div>
+  </section>
+</div>
+<script>
+(() => {
+  const get = id => document.getElementById('aj-' + id);
+  const key = 'aj.analytics.v1';
+  const disabled = 'ga-disable-G-ED4JSV6HV7';
+  let choice = null, started = false;
+  try { choice = localStorage.getItem(key); } catch {}
+  const prompt = get('prompt'), options = get('options');
+  function labels() {
+    const fr = document.documentElement.lang.startsWith('fr');
+    get('message').textContent = fr ? 'Autoriser les témoins Google Analytics pour mesurer les visites, le défilement et les clics vers d’autres sites ?' : 'Allow Google Analytics cookies to measure visits, scrolling and clicks to other sites?';
+    get('no').textContent = fr ? 'Refuser' : 'Decline';
+    get('yes').textContent = fr ? 'Accepter' : 'Allow';
+    options.textContent = (fr ? 'Mesure d’audience' : 'Analytics cookies') + (choice === 'yes' ? (fr ? ' · activée' : ' · on') : (fr ? ' · désactivée' : ' · off'));
+  }
+  function toggle(open) {
+    prompt.hidden = !open;
+    options.setAttribute('aria-expanded',String(open));
+  }
+  function start() {
+    if (choice !== 'yes' || location.protocol !== 'https:') return;
+    window[disabled] = false;
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){window.dataLayer.push(arguments)}
+    gtag('consent',started ? 'update' : 'default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    if (started) return;
+    started = true;
+    gtag('set',{page_location:location.origin+location.pathname,allow_google_signals:false,allow_ad_personalization_signals:false});
+    gtag('js',new Date());
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WFVJDPRF';
+    document.head.appendChild(script);
+  }
+  function stop() {
+    window[disabled] = true;
+    if (started) {
+      function gtag(){window.dataLayer.push(arguments)}
+      gtag('consent','update',{analytics_storage:'denied'});
+    }
+    if (!started) return;
+    for (const name of ['_ga','_ga_ED4JSV6HV7']) {
+      for (const suffix of ['', '; Domain=arnaudjoakim.com']) document.cookie = name+'=; Path=/; Max-Age=0'+suffix;
+    }
+  }
+  function update(value,save) {
+    const restore = prompt.contains(document.activeElement) && options.getBoundingClientRect().top < innerHeight;
+    choice = value;
+    if (save) { try { localStorage.setItem(key,choice); } catch {} }
+    toggle(!choice);
+    labels();
+    if (restore) options.focus({preventScroll:true});
+    if (choice === 'yes') start(); else stop();
+  }
+  options.onclick = () => { toggle(prompt.hidden); if (!prompt.hidden) get('no').focus(); };
+  get('no').onclick = () => update('no',true);
+  get('yes').onclick = () => update('yes',true);
+  window.addEventListener('storage', e => { if (e.key === key) update(e.newValue,false); });
+  new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  labels();
+  get('stats').hidden = false;
+  toggle(choice !== 'yes' && choice !== 'no');
+  if (choice === 'yes') start();
+})();
+</script>
 </body>
 </html>
