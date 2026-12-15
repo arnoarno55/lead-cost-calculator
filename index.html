@@ -92,6 +92,51 @@
   const layer = window.dataLayer = window.dataLayer || [];
   function tag() { layer.push(arguments); }
 
+  // Fixed labels only. Reuse the GA4 destination initialized by the GTM container.
+  const tool = 'lead-cost-calculator';
+  const bindings = [
+    {},
+    {}
+  ];
+  function usage(action, name = 'app_action', app = tool) {
+    if (!allowed || !loaded || window[disabled] || navigator.globalPrivacyControl === true) return;
+    try { if (localStorage.getItem(key) === 'no') return; } catch {}
+    tag('event', name, {send_to:'G-ED4JSV6HV7', tool_name:app, tool_action:action});
+  }
+  ['click','change'].forEach((type, group) => {
+    document.addEventListener(type, e => {
+      if (!e.isTrusted || !(e.target instanceof Element)) return;
+      const el = e.target;
+      if (el.closest('a.aj-sign')) return usage('return_home');
+      for (const [selector, action] of Object.entries(bindings[group])) {
+        if (el.closest(selector)) return usage(action);
+      }
+    },true);
+  });
+
+  document.addEventListener('toggle', e => {
+    if (e.target instanceof HTMLDetailsElement && e.target.open) {
+      usage('guide_open');
+    }
+  },true);
+
+  let pending, compared = false;
+  const edited = new Set();
+  document.addEventListener('input', e => {
+    if (!e.isTrusted || !e.target.matches('#assumptions input')) return;
+    clearTimeout(pending);
+    if (!allowed) return;
+    const side = e.target.id.slice(-1);
+    if (side==='A'||side==='B') edited.add(side);
+    pending = setTimeout(() => {
+      if (document.querySelector('#assumptions input:invalid') || document.getElementById('results').hidden) return;
+      const both = !compared && edited.size === 2;
+      usage(both?'comparison_complete':'calculation_complete');
+      compared ||= both;
+    },750);
+  });
+
+
   function render() {
     if (!button) return;
     const fr = document.documentElement.lang.startsWith('fr');
@@ -114,7 +159,7 @@
         let referrer = '';
         try {
           const from = new URL(document.referrer);
-          if (from.protocol === 'https:' || from.protocol === 'http:') referrer = from.origin + from.pathname;
+          if (from.protocol === 'https:' || from.protocol === 'http:') referrer = from.origin;
         } catch {}
         tag('set', {
           page_referrer: referrer,
